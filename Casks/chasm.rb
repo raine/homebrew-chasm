@@ -13,12 +13,17 @@ cask "chasm" do
 
   # The file picker script's code signature lives in extended attributes.
   # Homebrew's default tar extraction omits them for non-root users.
-  preflight do
-    archive = staged_path/"chasm-#{version}-macos-aarch64.tar.gz"
-    system_command "/usr/bin/tar", args: ["--xattrs", "-xzf", archive, "-C", staged_path]
-    system_command "/usr/bin/codesign", args: ["--verify", "--deep", "--strict", staged_path/"Chasm.app"]
-    ::Cask::Quarantine.propagate(from: archive, to: staged_path)
-    archive.delete
+  preflight_steps do
+    archive = "{{staged_path}}/chasm-{{version}}-macos-aarch64.tar.gz"
+    app = "{{staged_path}}/Chasm.app"
+    run "/usr/bin/tar", args: ["--xattrs", "-xzf", archive, "-C", "{{staged_path}}"]
+    run "/usr/bin/codesign", args: ["--verify", "--deep", "--strict", app]
+    run "/bin/sh", args: ["-ec", <<~'SH', "quarantine", archive, app]
+      if value=$(/usr/bin/xattr -p com.apple.quarantine "$1" 2>/dev/null); then
+        /usr/bin/xattr -r -w com.apple.quarantine "$value" "$2"
+      fi
+    SH
+    remove archive
   end
 
   app "Chasm.app"
