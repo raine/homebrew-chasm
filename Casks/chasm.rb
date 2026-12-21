@@ -9,6 +9,17 @@ cask "chasm" do
 
   auto_updates true
   depends_on arch: :arm64
+  container type: :naked
+
+  # The file picker script's code signature lives in extended attributes.
+  # Homebrew's default tar extraction omits them for non-root users.
+  preflight do
+    archive = staged_path/"chasm-#{version}-macos-aarch64.tar.gz"
+    system_command "/usr/bin/tar", args: ["--xattrs", "-xzf", archive, "-C", staged_path]
+    system_command "/usr/bin/codesign", args: ["--verify", "--deep", "--strict", staged_path/"Chasm.app"]
+    ::Cask::Quarantine.propagate(from: archive, to: staged_path)
+    archive.delete
+  end
 
   app "Chasm.app"
   binary "#{appdir}/Chasm.app/Contents/MacOS/chasm"
