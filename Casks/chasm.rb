@@ -1,6 +1,6 @@
 cask "chasm" do
-  version "0.1.6"
-  sha256 "346cfa7f253f7f24a820246b94997985ff132a3f3993731af555ceedffbc7c1f"
+  version "0.1.7"
+  sha256 "1ba6ff853ac5a913a244d5782e8398310609055b7e7f76f50dc19bae44c0db06"
 
   url "https://github.com/raine/chasm/releases/download/v#{version}/chasm-#{version}-macos-aarch64.tar.gz"
   name "Chasm"
